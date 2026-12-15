@@ -29,12 +29,14 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 from homeassistant.helpers.typing import StateType
 
 from .const import DOMAIN, UNIT_OF_DH, UNIT_OF_L_HOUR, UNIT_OF_M3_X_DH
 from .coordinator import GruenbeckCloudCoordinator
 from .helpers import daily_usage_value
 from .models import GruenbeckCloudEntity
+from .pureliq import pureliq_sensors
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -136,8 +138,7 @@ SENSORS: tuple[GruenbeckCloudEntityDescription, ...] = (
         translation_key="soft_water_quantity_yesterday",
         native_unit_of_measurement=UnitOfVolume.LITERS,
         device_class=SensorDeviceClass.WATER,
-        state_class=SensorStateClass.TOTAL,
-        value_fn=lambda device: daily_usage_value(device.water, days_ago=1),
+                value_fn=lambda device: daily_usage_value(device.water, days_ago=1, today=dt_util.now().date()),
     ),
     # Soft water usage today [l]
     GruenbeckCloudEntityDescription(
@@ -145,26 +146,25 @@ SENSORS: tuple[GruenbeckCloudEntityDescription, ...] = (
         translation_key="soft_water_quantity_today",
         native_unit_of_measurement=UnitOfVolume.LITERS,
         device_class=SensorDeviceClass.WATER,
-        state_class=SensorStateClass.TOTAL,
-        value_fn=lambda device: daily_usage_value(device.water, days_ago=0),
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda device: daily_usage_value(device.water, days_ago=0, today=dt_util.now().date()),
     ),
-    # Salt usage yesterday [kg] — API returns integer daily values
+    # Salt usage yesterday [g] — API returns integer daily values in grams
     GruenbeckCloudEntityDescription(
         key="salt_consumption_yesterday",
         translation_key="salt_consumption_yesterday",
-        native_unit_of_measurement=UnitOfMass.KILOGRAMS,
+        native_unit_of_measurement=UnitOfMass.GRAMS,
         device_class=SensorDeviceClass.WEIGHT,
-        state_class=SensorStateClass.TOTAL,
-        value_fn=lambda device: daily_usage_value(device.salt, days_ago=1),
+                value_fn=lambda device: daily_usage_value(device.salt, days_ago=1, today=dt_util.now().date()),
     ),
-    # Salt usage today [kg]
+    # Salt usage today [g]
     GruenbeckCloudEntityDescription(
         key="salt_consumption_today",
         translation_key="salt_consumption_today",
-        native_unit_of_measurement=UnitOfMass.KILOGRAMS,
+        native_unit_of_measurement=UnitOfMass.GRAMS,
         device_class=SensorDeviceClass.WEIGHT,
-        state_class=SensorStateClass.TOTAL,
-        value_fn=lambda device: daily_usage_value(device.salt, days_ago=0),
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda device: daily_usage_value(device.salt, days_ago=0, today=dt_util.now().date()),
     ),
     # Soft water Exchanger 1 [m³]
     GruenbeckCloudEntityDescription(
@@ -418,6 +418,7 @@ async def async_setup_entry(
         for description in SENSORS
         if description.exists_fn(coordinator.data)
     )
+    add_entities(pureliq_sensors(coordinator))
 
 
 class GruenbeckCloudSensorEntity(GruenbeckCloudEntity, SensorEntity):

@@ -105,6 +105,8 @@ class GruenbeckCloudCoordinator(DataUpdateCoordinator[Device]):
         self._known_alert_keys: set[tuple[int, str, str]] = set()
         self._pending_alerts: list[DeviceError] = []
         self._alerts_initialized = False
+        # pureliQ filters of the same account: id -> device info + parameters
+        self.filters: dict[str, dict[str, Any]] = {}
 
         super().__init__(
             hass,
@@ -119,6 +121,27 @@ class GruenbeckCloudCoordinator(DataUpdateCoordinator[Device]):
     async def disconnect(self) -> None:
         """Close the WebSocket."""
         await self._close_ws()
+
+    async def _update_filters(self) -> None:
+        """Fetch pureliQ backwash reminders of the account (cloud only)."""
+        try:
+            devices = await self.api.api_get("/api/devices")
+            filters: dict[str, dict[str, Any]] = {}
+            for item in devices if isinstance(devices, list) else []:
+                if item.get("series") != "pureliQ":
+                    continue
+                path = f"/api/devices/{item['id']}"
+                info = await self.api.api_get(path)
+                if not isinstance(info, dict):
+                    continue
+                try:
+                    info["parameters"] = await self.api.api_get(f"{path}/parameters")
+                except PyGruenbeckCloudError:
+                    info["parameters"] = {}
+                filters[item["id"]] = info
+            self.filters = filters
+        except (PyGruenbeckCloudError, KeyError, TypeError) as err:
+            self.logger.debug("pureliQ filters unavailable: %s", _redact(err))
 
     @callback
     def consume_pending_alerts(self) -> list[DeviceError]:
@@ -414,6 +437,7 @@ class GruenbeckCloudCoordinator(DataUpdateCoordinator[Device]):
                     self.logger.debug(
                         "Daily measurements unavailable: %s", _redact(err)
                     )
+                await self._update_filters()
         except PyGruenbeckCloudMissingAuthTokenError as err:
             raise ConfigEntryAuthFailed(
                 "Authentication with Grünbeck Cloud failed"

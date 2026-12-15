@@ -21,6 +21,7 @@ from .const import DOMAIN
 from .coordinator import GruenbeckCloudCoordinator
 from .helpers import has_salt_supply_low, has_unresolved_warning, unresolved_errors
 from .models import GruenbeckCloudEntity
+from .pureliq import pureliq_binary_sensors
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -80,6 +81,7 @@ async def async_setup_entry(
         for description in BINARY_SENSORS
         if description.exists_fn(coordinator.data)
     )
+    add_entities(pureliq_binary_sensors(coordinator))
 
 
 class GruenbeckCloudBinarySensorEntity(GruenbeckCloudEntity, BinarySensorEntity):

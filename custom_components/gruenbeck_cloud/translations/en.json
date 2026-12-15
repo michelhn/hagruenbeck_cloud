@@ -51,6 +51,9 @@
       },
       "salt_supply_low": {
         "name": "Salt supply low"
+      },
+      "pureliq_backwash_due": {
+        "name": "Backwash due"
       }
     },
     "number": {
@@ -312,6 +315,12 @@
       },
       "salt_consumption_yesterday": {
         "name": "Salt Consumption Yesterday"
+      },
+      "pureliq_backwash_remaining": {
+        "name": "Backwash due in"
+      },
+      "pureliq_backwash_interval": {
+        "name": "Backwash interval"
       }
     },
     "switch": {

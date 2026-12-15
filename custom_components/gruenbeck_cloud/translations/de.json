@@ -127,6 +127,9 @@
       },
       "salt_supply_low": {
         "name": "Salzvorrat gering"
+      },
+      "pureliq_backwash_due": {
+        "name": "Rückspülung fällig"
       }
     },
     "text": {
@@ -458,6 +461,12 @@
       },
       "salt_consumption_yesterday": {
         "name": "Salzverbrauch gestern"
+      },
+      "pureliq_backwash_remaining": {
+        "name": "Rückspülung fällig in"
+      },
+      "pureliq_backwash_interval": {
+        "name": "Rückspül-Intervall"
       }
     },
     "event": {
