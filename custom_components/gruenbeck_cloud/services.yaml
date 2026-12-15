@@ -13,3 +13,10 @@ change_settings:
 get_device_salt_measurements:
 get_device_water_measurements:
 regenerate:
+api_get:
+  fields:
+    path:
+      required: true
+      example: "/api/devices"
+      selector:
+        text:

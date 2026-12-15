@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import logging
 from typing import Any
 
-from pygruenbeck_cloud.models import Device
+from .pygruenbeck_cloud.models import Device
 
 from homeassistant import config_entries
 from homeassistant.components.binary_sensor import (

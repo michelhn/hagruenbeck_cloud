@@ -4,8 +4,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from pygruenbeck_cloud import PyGruenbeckCloud
-from pygruenbeck_cloud.models import Device
+from .pygruenbeck_cloud import PyGruenbeckCloud
+from .pygruenbeck_cloud.models import Device
 import voluptuous as vol
 
 from homeassistant import config_entries

@@ -1,16 +1,20 @@
 {
   "domain": "gruenbeck_cloud",
   "name": "Grünbeck Cloud",
-  "codeowners": ["@p0l0"],
+  "codeowners": [
+    "@michelhn"
+  ],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/p0l0/hagruenbeck_cloud",
+  "documentation": "https://github.com/michelhn/hagruenbeck_cloud",
   "homekit": {},
   "integration_type": "device",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/p0l0/hagruenbeck_cloud/issues",
-  "requirements": ["pygruenbeck_cloud==1.3.3"],
+  "issue_tracker": "https://github.com/michelhn/hagruenbeck_cloud/issues",
+  "requirements": [
+    "dataclasses-json>=0.6.3"
+  ],
   "ssdp": [],
-  "version": "1.0.5",
+  "version": "1.1.0",
   "zeroconf": []
 }

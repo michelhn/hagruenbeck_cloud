@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from pygruenbeck_cloud.models import DailyUsageEntry, Device, DeviceError
+from .pygruenbeck_cloud.models import DailyUsageEntry, Device, DeviceError
 
 from .const import ERROR_CODE_SALT_SUPPLY_LOW
 

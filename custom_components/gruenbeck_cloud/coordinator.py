@@ -10,8 +10,8 @@ import re
 from typing import Any
 
 from aiohttp import WSMsgType
-from pygruenbeck_cloud import PyGruenbeckCloud
-from pygruenbeck_cloud.exceptions import (
+from .pygruenbeck_cloud import PyGruenbeckCloud
+from .pygruenbeck_cloud.exceptions import (
     PyGruenbeckCloudConnectionClosedError,
     PyGruenbeckCloudConnectionError,
     PyGruenbeckCloudError,
@@ -19,7 +19,7 @@ from pygruenbeck_cloud.exceptions import (
     PyGruenbeckCloudResponseStatusError,
     PyGruenbeckCloudUpdateParameterError,
 )
-from pygruenbeck_cloud.models import Device, DeviceError
+from .pygruenbeck_cloud.models import Device, DeviceError
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME

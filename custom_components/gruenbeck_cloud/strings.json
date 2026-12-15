@@ -461,6 +461,16 @@
     "regenerate": {
       "description": "Starts a manual regeneration",
       "name": "Manual regeneration"
+    },
+    "api_get": {
+      "name": "API request (debug)",
+      "description": "Run a GET request against the Grünbeck cloud API and return the response.",
+      "fields": {
+        "path": {
+          "name": "Path",
+          "description": "API path starting with /api/"
+        }
+      }
     }
   }
 }

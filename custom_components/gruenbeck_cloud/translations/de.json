@@ -67,6 +67,16 @@
     "regenerate": {
       "name": "Manuelle Regeneration",
       "description": "Startet die manuelle Regeneration"
+    },
+    "api_get": {
+      "name": "API-Abfrage (Debug)",
+      "description": "Führt eine GET-Anfrage gegen die Grünbeck-Cloud-API aus und gibt die Antwort zurück.",
+      "fields": {
+        "path": {
+          "name": "Pfad",
+          "description": "API-Pfad, beginnt mit /api/"
+        }
+      }
     }
   },
   "entity": {

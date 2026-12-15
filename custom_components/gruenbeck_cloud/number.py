@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import logging
 
-from pygruenbeck_cloud.models import Device
+from .pygruenbeck_cloud.models import Device
 
 from homeassistant import config_entries
 from homeassistant.components.number import (

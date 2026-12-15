@@ -1,7 +1,10 @@
 """Services for Grünbeck Cloud integration."""
 from __future__ import annotations
 
+import voluptuous as vol
+
 from homeassistant import config_entries
+from homeassistant.helpers import config_validation as cv
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse, callback
 
 from .const import (
@@ -16,7 +19,11 @@ from .coordinator import GruenbeckCloudCoordinator
 
 _SERVICES_FLAG = f"{DOMAIN}_services_registered"
 
+SERVICE_API_GET = "api_get"
+SERVICE_API_GET_SCHEMA = vol.Schema({vol.Required("path"): cv.string})
+
 ALL_SERVICES = (
+    SERVICE_API_GET,
     SERVICE_UPDATE_DEVICE_PARAMETERS,
     SERVICE_REGENERATE,
     SERVICE_GET_SALT_MEASUREMENTS,
@@ -75,6 +82,17 @@ def register_services(
         DOMAIN,
         SERVICE_GET_WATER_MEASUREMENTS,
         async_get_water,
+        supports_response=SupportsResponse.ONLY,
+    )
+    async def async_api_get(call: ServiceCall) -> ServiceResponse:
+        result = await _get_coordinator(hass).api.api_get(call.data["path"])
+        return {"response": result}
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_API_GET,
+        async_api_get,
+        schema=SERVICE_API_GET_SCHEMA,
         supports_response=SupportsResponse.ONLY,
     )
     hass.data[_SERVICES_FLAG] = True
