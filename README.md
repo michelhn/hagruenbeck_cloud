@@ -4,7 +4,6 @@
     <a href="https://www.gruenbeck.com/" target="_blank"><img src="https://www.gruenbeck.com/typo3conf/ext/sitepackage_gruenbeck/Resources/Public/Images/gruenbeck-logo.svg" alt="Gruenbeck" /></a>
 </p>
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
 [![GitHub release](https://img.shields.io/github/release/michelhn/hagruenbeck_cloud)](https://github.com/michelhn/hagruenbeck_cloud/releases)
 ![License](https://img.shields.io/github/license/michelhn/hagruenbeck_cloud)
 
@@ -192,22 +191,24 @@ Custom Component to integrate Grünbeck Cloud based Water softeners into [Home A
 
 
 # Installation
-## HACS (Recommended)
-This is currently not an official HACS integration and repository needs to be added to HACS (or the Home Assistant marketplace via *Add from link*).
+## Home Assistant Marketplace (recommended)
+Since Home Assistant 2026.11 custom integrations are installed through the built-in **Marketplace** (it replaced HACS).
 
-**Switching from the upstream integration:** uninstall the upstream repository first (the domain `gruenbeck_cloud` is the same, both can not be installed at once), restart, install this fork, restart and add the integration again with your Grünbeck login. Entity ids are kept if you reuse the device.
-
-Assuming you have already installed and configured HACS, follow these steps:
-
-1. Navigate to the HACS integrations page
-2. Choose Integrations under HACS
-3. Click on the three small dots in the upper right corner and select `Custom repositories` and add this URL:
+1. Open **Marketplace** in the sidebar
+2. Open the menu in the upper right corner and choose **Add from link**
+3. Enter this URL and choose the type **Integration**:
 ```bash
-https://github.com/michelhn/hagruenbeck_cloud/
+https://github.com/michelhn/hagruenbeck_cloud
 ```
-4. Click the '+' button on the bottom of the page
-5. Search for "Grünbeck Cloud", choose it, and click install in HACS
-6. Ready! Now continue with the configuration.
+4. Open "Grünbeck Cloud Integration" and click **Install**
+5. Restart Home Assistant and continue with the configuration.
+
+**Switching from the upstream integration:** uninstall the upstream repository in the Marketplace first (the domain `gruenbeck_cloud` is the same, both can not be installed at once), restart, install this fork, restart and add the integration again with your Grünbeck login. Entity ids are kept if you reuse the device.
+
+Updates: new releases show up in the Marketplace; if one is missing, open the repository there and choose **Refresh**.
+
+## HACS (Home Assistant 2026.10 and older)
+Add `https://github.com/michelhn/hagruenbeck_cloud` as a custom repository of type **Integration**, install "Grünbeck Cloud" and restart.
 
 # Configuration
 
