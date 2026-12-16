@@ -53,6 +53,13 @@ _LOGGER = logging.getLogger(__name__)
 _URL_QUERY = re.compile(r"(\w+://[^\s'\"?]+)\?[^\s'\"]*")
 
 
+def _merge_daily(old: list[Any] | None, new: list[Any] | None) -> list[Any]:
+    """Merge daily usage entries by date, newer source wins."""
+    merged = {entry.date: entry for entry in old or []}
+    merged.update({entry.date: entry for entry in new or []})
+    return sorted(merged.values(), key=lambda entry: entry.date, reverse=True)
+
+
 def _redact(err: BaseException) -> str:
     """Return the error message without URL query parameters."""
     return _URL_QUERY.sub(r"\1", str(err))
@@ -429,10 +436,16 @@ class GruenbeckCloudCoordinator(DataUpdateCoordinator[Device]):
                 self._last_parameters = now
                 # Daily water/salt history (cloud data, no device load)
                 try:
+                    # Device infos carry the last days, the measurement
+                    # endpoints sometimes only today: merge both by date.
+                    info_water = list(device.water or [])
+                    info_salt = list(device.salt or [])
                     await self.api.get_device_water_measurements()
                     await self.api.get_device_salt_measurements()
                     if self.api.device is not None:
                         device = self.api.device
+                        device.water = _merge_daily(info_water, device.water)
+                        device.salt = _merge_daily(info_salt, device.salt)
                 except PyGruenbeckCloudError as err:
                     self.logger.debug(
                         "Daily measurements unavailable: %s", _redact(err)

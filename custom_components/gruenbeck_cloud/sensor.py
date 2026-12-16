@@ -147,7 +147,7 @@ SENSORS: tuple[GruenbeckCloudEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfVolume.LITERS,
         device_class=SensorDeviceClass.WATER,
         state_class=SensorStateClass.TOTAL_INCREASING,
-        value_fn=lambda device: daily_usage_value(device.water, days_ago=0, today=dt_util.now().date()),
+        value_fn=lambda device: daily_usage_value(device.water, days_ago=0, today=dt_util.now().date(), missing_as_zero=True),
     ),
     # Salt usage yesterday [g] — API returns integer daily values in grams
     GruenbeckCloudEntityDescription(
@@ -164,7 +164,7 @@ SENSORS: tuple[GruenbeckCloudEntityDescription, ...] = (
         native_unit_of_measurement=UnitOfMass.GRAMS,
         device_class=SensorDeviceClass.WEIGHT,
         state_class=SensorStateClass.TOTAL_INCREASING,
-        value_fn=lambda device: daily_usage_value(device.salt, days_ago=0, today=dt_util.now().date()),
+        value_fn=lambda device: daily_usage_value(device.salt, days_ago=0, today=dt_util.now().date(), missing_as_zero=True),
     ),
     # Soft water Exchanger 1 [m³]
     GruenbeckCloudEntityDescription(
@@ -195,8 +195,7 @@ SENSORS: tuple[GruenbeckCloudEntityDescription, ...] = (
         translation_key="salt_consumption",
         native_unit_of_measurement=UnitOfMass.KILOGRAMS,
         device_class=SensorDeviceClass.WEIGHT,
-        # TOTAL_INCREASING and WEIGHT is not possible
-        state_class=SensorStateClass.MEASUREMENT,
+        state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=lambda device: device.realtime.salt_consumption,
         extra_attr_fn=lambda device: {"daily_usage": _recent_daily_usage(device.salt)},
     ),

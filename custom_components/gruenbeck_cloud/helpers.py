@@ -38,8 +38,14 @@ def daily_usage_value(
     *,
     days_ago: int,
     today: date | None = None,
+    missing_as_zero: bool = False,
 ) -> int | None:
-    """Return usage value for a day relative to today."""
+    """Return usage value for a day relative to today.
+
+    The cloud only creates the entry for a day once the device reported
+    consumption for it. With ``missing_as_zero`` a day that is newer than
+    every entry counts as 0 instead of unknown (no usage reported yet).
+    """
     if not entries:
         return None
 
@@ -47,4 +53,6 @@ def daily_usage_value(
     for entry in entries:
         if entry.date == target:
             return entry.value
+    if missing_as_zero and all(entry.date < target for entry in entries):
+        return 0
     return None
