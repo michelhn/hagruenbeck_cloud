@@ -5,12 +5,45 @@
 </p>
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
-[![GitHub release](https://img.shields.io/github/release/p0l0/hagruenbeck_cloud)](https://github.com/p0l0/hagruenbeck_cloud/releases)
-![Build Pipeline](https://img.shields.io/github/actions/workflow/status/p0l0/hagruenbeck_cloud/validate.yaml)
-![License](https://img.shields.io/github/license/p0l0/hagruenbeck_cloud)
+[![GitHub release](https://img.shields.io/github/release/michelhn/hagruenbeck_cloud)](https://github.com/michelhn/hagruenbeck_cloud/releases)
+![License](https://img.shields.io/github/license/michelhn/hagruenbeck_cloud)
 
-![Project maintenance](https://img.shields.io/badge/maintainer-%40p0l0-blue.svg)
-[![BuyMeCoffee](https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg)](https://www.buymeacoffee.com/p0l0)
+> [!NOTE]
+> **This is a maintained fork of [p0l0/hagruenbeck_cloud](https://github.com/p0l0/hagruenbeck_cloud).**
+> Upstream has not merged anything since mid-2025 while many fixes were waiting as pull requests.
+> This fork bundles them, plus a few fixes of its own. All credit for the original work goes to
+> [@p0l0](https://github.com/p0l0) and the PR authors listed below.
+
+## What is different in this fork
+
+**Merged upstream pull requests**
+
+| PR | Author | What it does |
+|---|---|---|
+| [#287](https://github.com/p0l0/hagruenbeck_cloud/pull/287) | @user45876 | Short realtime sessions instead of permanent streaming, configurable polling, a failing `realtime/enter` (HTTP 500) no longer makes the device unavailable |
+| [#277](https://github.com/p0l0/hagruenbeck_cloud/pull/277) | @TommiG1 | Reconnect after realtime failures (superseded in parts by #287) |
+| [#278](https://github.com/p0l0/hagruenbeck_cloud/pull/278) | @TommiG1 | Correct config flow unique id, reauthentication |
+| [#279](https://github.com/p0l0/hagruenbeck_cloud/pull/279) / [#280](https://github.com/p0l0/hagruenbeck_cloud/pull/280) | @TommiG1 | Salt/warning binary sensors, device alert events, daily water and salt sensors |
+| [#281](https://github.com/p0l0/hagruenbeck_cloud/pull/281) | @TommiG1 | Device link, salt range naming, service cleanup |
+| [#271](https://github.com/p0l0/hagruenbeck_cloud/pull/271), [#285](https://github.com/p0l0/hagruenbeck_cloud/pull/285) | @Olgrov, @user45876 | State classes for statistics |
+| [#286](https://github.com/p0l0/hagruenbeck_cloud/pull/286) | @user45876 | `daily_usage` attribute limited to 7 days (recorder size) |
+| [#276](https://github.com/p0l0/hagruenbeck_cloud/pull/276) | @frenck | Local brand assets |
+
+**Library fixes** – `pygruenbeck_cloud` is shipped inside the integration (no PyPI dependency) with
+[p0l0/pygruenbeck_cloud#200](https://github.com/p0l0/pygruenbeck_cloud/pull/200) (time format errors after HA 2026.11, [#283](https://github.com/p0l0/hagruenbeck_cloud/issues/283)) and
+[#206](https://github.com/p0l0/pygruenbeck_cloud/pull/206) (new `limeRetained` field breaking water measurements).
+
+**Own changes**
+
+- **pureliQ backwash filters** in the same Grünbeck account show up as their own device:
+  `Backwash due in` (days), `Backwash interval` (days) and a `Backwash due` problem sensor.
+  The cloud only keeps a backwash reminder for these filters, there are no live values.
+- **Daily usage**: *today* / *yesterday* use Home Assistant's local date (not the container's UTC),
+  *today* shows 0 until the cloud has created the day's entry (instead of *unknown*),
+  history from device infos and the measurement endpoint is merged, daily salt is in **g** (the API reports grams).
+- Total salt consumption is `total_increasing`, so it works with statistics.
+- Debug service `gruenbeck_cloud.api_get` (`path: /api/...`) returns the raw API response – useful to look at devices this integration does not support yet.
+- Tested with a **softliQ:SD21** (reported by the cloud as series `softliQ.D`) and a **pureliQ** filter.
 
 Custom Component to integrate Grünbeck Cloud based Water softeners into [Home Assistant](https://www.home-assistant.io/).
 
@@ -160,7 +193,9 @@ Custom Component to integrate Grünbeck Cloud based Water softeners into [Home A
 
 # Installation
 ## HACS (Recommended)
-This is currently not an official HACS integration and repository needs to be added to HACS.
+This is currently not an official HACS integration and repository needs to be added to HACS (or the Home Assistant marketplace via *Add from link*).
+
+**Switching from the upstream integration:** uninstall the upstream repository first (the domain `gruenbeck_cloud` is the same, both can not be installed at once), restart, install this fork, restart and add the integration again with your Grünbeck login. Entity ids are kept if you reuse the device.
 
 Assuming you have already installed and configured HACS, follow these steps:
 
@@ -168,7 +203,7 @@ Assuming you have already installed and configured HACS, follow these steps:
 2. Choose Integrations under HACS
 3. Click on the three small dots in the upper right corner and select `Custom repositories` and add this URL:
 ```bash
-https://github.com/p0l0/hagruenbeck_cloud/
+https://github.com/michelhn/hagruenbeck_cloud/
 ```
 4. Click the '+' button on the bottom of the page
 5. Search for "Grünbeck Cloud", choose it, and click install in HACS
@@ -229,6 +264,10 @@ __REMEMBER__: _Entity names are using translation, that means they will have a d
 If you have a Grünbeck model with LED Ring, the communication between integration and Grünbeck cloud is considered as "operation by user". You should change the configuration of the ring, to only be active _in case of failure_, to avoid permanent light on.
 
 # Known Issues
+
+Realtime values (counter, flow, residual capacity) are fetched every 5 minutes by default, so they lag behind; the *current flow* is a snapshot of that moment. The counter only counts water that passes the softener, use the template below for the total consumption including blended water.
+
+The cloud creates the daily water/salt entry some time after midnight; for live daily values create a *Utility meter* helper (daily) on `sensor.<device_name>_soft_water_quantity`.
 
 If you change the operation mode and nothing changes, check if the App shows the message _"The mode of operation will be changed after next regeneration"_ when you try to change the operation mode there. I currently was not able to find out how to identify this state.
 
