@@ -53,6 +53,9 @@ _LOGGER = logging.getLogger(__name__)
 _URL_QUERY = re.compile(r"(\w+://[^\s'\"?]+)\?[^\s'\"]*")
 
 
+REALTIME_MISSES_WARN = 3
+
+
 def _merge_daily(old: list[Any] | None, new: list[Any] | None) -> list[Any]:
     """Merge daily usage entries by date, newer source wins."""
     merged = {entry.date: entry for entry in old or []}
@@ -237,6 +240,9 @@ class GruenbeckCloudCoordinator(DataUpdateCoordinator[Device]):
                     await asyncio.wait_for(
                         self._realtime_data.wait(), REALTIME_TIMEOUT.total_seconds()
                     )
+                    if getattr(self, "_realtime_misses", 0) >= REALTIME_MISSES_WARN:
+                        self.logger.info("Realtime data received again")
+                    self._realtime_misses = 0
                     return
                 except TimeoutError:
                     self.logger.debug(
@@ -257,10 +263,25 @@ class GruenbeckCloudCoordinator(DataUpdateCoordinator[Device]):
                     last_error = err
                 # The connection may be stale or broken: reconnect once and retry
                 await self._close_ws()
+            # Single missed sessions are normal (cloud/device busy) and the
+            # next session fills the values again: only warn when it repeats.
+            self._realtime_misses = getattr(self, "_realtime_misses", 0) + 1
+            log = (
+                self.logger.warning
+                if self._realtime_misses >= REALTIME_MISSES_WARN
+                else self.logger.debug
+            )
             if last_error is not None:
-                self.logger.warning("Realtime session failed: %s", _redact(last_error))
+                log(
+                    "Realtime session failed (%s in a row): %s",
+                    self._realtime_misses,
+                    _redact(last_error),
+                )
             else:
-                self.logger.warning("No realtime data received from Grünbeck cloud")
+                log(
+                    "No realtime data received from Grünbeck cloud (%s in a row)",
+                    self._realtime_misses,
+                )
         finally:
             self._session_active = False
             if entered and self.api.device:

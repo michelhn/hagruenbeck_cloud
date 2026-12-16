@@ -268,7 +268,7 @@ If you have a Grünbeck model with LED Ring, the communication between integrati
 
 Realtime values (counter, flow, residual capacity) are fetched every 5 minutes by default, so they lag behind; the *current flow* is a snapshot of that moment. The counter only counts water that passes the softener, use the template below for the total consumption including blended water.
 
-The cloud creates the daily water/salt entry some time after midnight; for live daily values create a *Utility meter* helper (daily) on `sensor.<device_name>_soft_water_quantity`.
+The cloud only creates the daily water/salt entry after the day has ended (the *today* sensors stay at 0 all day, *yesterday* is reliable); for live daily values create a *Utility meter* helper (daily) on `sensor.<device_name>_soft_water_quantity`.
 
 If you change the operation mode and nothing changes, check if the App shows the message _"The mode of operation will be changed after next regeneration"_ when you try to change the operation mode there. I currently was not able to find out how to identify this state.
 
